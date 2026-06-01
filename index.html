@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ses Dosyasını Tahmin Etme Programı</title>
+    <meta name="description" content="Ses dosyalarını dinleyerek tahmin edin. Risale-i Nur tarzı arayüz.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Noto+Serif:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#cca550">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Ornamental Top -->
+        <div class="ornament-top">✦ ❖ ✦</div>
+
+        <!-- Header -->
+        <header class="app-header">
+            <div class="bismillah">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيمِ</div>
+            <h1>Ses Dosyasını<br>Tahmin Etme Programı</h1>
+            <div class="ornament-line">
+                <span></span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" opacity="0.6">
+                    <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+                </svg>
+                <span></span>
+            </div>
+        </header>
+
+        <!-- Settings Panel -->
+        <section class="settings-panel" id="settingsPanel">
+            <div class="settings-header" id="settingsToggle">
+                <div class="settings-title">
+                    <span>⚙</span>
+                    <span>Ayarlar</span>
+                </div>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="settings-body" id="settingsBody">
+                <div class="setting-item">
+                    <label for="delaySlider">
+                        <span class="setting-label">Bekleme Süresi</span>
+                        <span class="setting-value" id="delayValue">3 saniye</span>
+                    </label>
+                    <input type="range" id="delaySlider" min="0" max="15" step="0.5" value="3" class="slider">
+                    <div class="slider-labels">
+                        <span>0s</span>
+                        <span>5s</span>
+                        <span>10s</span>
+                        <span>15s</span>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <label for="speechRate">
+                        <span class="setting-label">Oynatma Hızı</span>
+                        <span class="setting-value" id="rateValue">1.0x</span>
+                    </label>
+                    <input type="range" id="speechRate" min="0.5" max="2" step="0.1" value="1" class="slider">
+                    <div class="slider-labels">
+                        <span>0.5x</span>
+                        <span>1x</span>
+                        <span>1.5x</span>
+                        <span>2x</span>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <label for="volumeSlider">
+                        <span class="setting-label">Ses Seviyesi</span>
+                        <span class="setting-value" id="volumeValue">100%</span>
+                    </label>
+                    <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="1" class="slider">
+                    <div class="slider-labels">
+                        <span>0%</span>
+                        <span>25%</span>
+                        <span>50%</span>
+                        <span>75%</span>
+                        <span>100%</span>
+                    </div>
+                </div>
+
+                <div class="setting-item">
+                    <label class="toggle-label">
+                        <span class="setting-label">Otomatik Sonraki</span>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="autoNext" checked>
+                            <span class="toggle-slider"></span>
+                        </div>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <label class="toggle-label">
+                        <span class="setting-label">Karışık Sıralama</span>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="shuffleMode">
+                            <span class="toggle-slider"></span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- Upload Area -->
+        <section class="upload-section" id="uploadSection">
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📂</div>
+                <h3>Ses Dosyalarını Yükle</h3>
+                <p>Dosyaları sürükle bırak veya tıklayarak seç</p>
+                <p class="upload-hint">MP3, WAV, OGG, M4A, FLAC desteklenir</p>
+                <input type="file" id="fileInput" multiple accept="audio/*" hidden>
+            </div>
+        </section>
+
+        <!-- Now Playing -->
+        <section class="now-playing" id="nowPlaying">
+            <div class="visualizer" id="visualizer">
+                <canvas id="visualizerCanvas"></canvas>
+            </div>
+            <div class="track-info">
+                <div class="track-status" id="trackStatus">Dinleyin ve Tahmin Edin</div>
+                <!-- Track name is HIDDEN during playback, shown only on announcement -->
+                <h2 class="track-name" id="trackName">❓</h2>
+                <div class="track-counter" id="trackCounter">0 / 0</div>
+            </div>
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar">
+                    <div class="progress-fill" id="progressFill"></div>
+                    <div class="progress-handle" id="progressHandle"></div>
+                </div>
+                <div class="time-display">
+                    <span id="currentTime">0:00</span>
+                    <span id="totalTime">0:00</span>
+                </div>
+            </div>
+            <div class="controls">
+                <button class="control-btn" id="prevBtn" title="Önceki">◀◀</button>
+                <button class="control-btn play-btn" id="playBtn" title="Oynat/Duraklat">
+                    <span class="play-icon">▶</span>
+                    <span class="pause-icon" style="display:none">⏸</span>
+                </button>
+                <button class="control-btn" id="nextBtn" title="Sonraki">▶▶</button>
+                <button class="control-btn small-btn" id="stopBtn" title="Durdur">⏹</button>
+            </div>
+            <!-- Announcement Indicator -->
+            <div class="announcement-indicator" id="announcementIndicator">
+                <div class="announcement-wave">
+                    <span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <p id="announcementText">Dosya adı söyleniyor...</p>
+            </div>
+            <!-- Countdown Indicator -->
+            <div class="countdown-indicator" id="countdownIndicator">
+                <div class="countdown-ring">
+                    <svg viewBox="0 0 60 60">
+                        <circle cx="30" cy="30" r="26" class="countdown-bg"/>
+                        <circle cx="30" cy="30" r="26" class="countdown-progress" id="countdownCircle"/>
+                    </svg>
+                    <span class="countdown-number" id="countdownNumber">3</span>
+                </div>
+                <p>Bekleniyor...</p>
+            </div>
+        </section>
+
+        <!-- Playlist -->
+        <section class="playlist-section" id="playlistSection">
+            <div class="playlist-header">
+                <h3>📋 Oynatma Listesi</h3>
+                <div class="playlist-actions">
+                    <span class="track-count" id="totalTracks">0 parça</span>
+                    <button class="btn-clear" id="clearBtn" title="Listeyi Temizle">🗑</button>
+                    <button class="btn-add" id="addMoreBtn" title="Daha Fazla Ekle">➕</button>
+                </div>
+            </div>
+            <ul class="playlist" id="playlist"></ul>
+        </section>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <div class="ornament-line footer-ornament">
+                <span></span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" opacity="0.4">
+                    <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+                </svg>
+                <span></span>
+            </div>
+            <p class="footer-title">Ses Dosyasını Tahmin Etme Programı</p>
+            <p class="footer-date" id="footerDate"></p>
+            <p class="footer-producer">Yapımcı: <strong>Yurtseven</strong></p>
+            <p class="footer-dua">« Dua etmeyi unutmayın »</p>
+            <div class="ornament-bottom">✦ ❖ ✦</div>
+        </footer>
+    </div>
+
+    <audio id="audioPlayer" preload="auto"></audio>
+    <script src="app.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').then(registration => {
+                    console.log('ServiceWorker registration successful with scope: ', registration.scope);
+                }, err => {
+                    console.log('ServiceWorker registration failed: ', err);
+                });
+            });
+        }
+    </script>
+</body>
+</html>

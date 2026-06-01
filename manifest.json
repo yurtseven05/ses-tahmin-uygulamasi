@@ -1,0 +1,10 @@
+{
+  "name": "Ses Tahmin Programı",
+  "short_name": "Ses Tahmin",
+  "description": "Ses dosyalarını dinleyerek tahmin etme uygulaması.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1a1614",
+  "theme_color": "#cca550",
+  "icons": []
+}
