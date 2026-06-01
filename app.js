@@ -187,7 +187,11 @@
     });
 
     function handleFiles(fileList) {
-        const audioFiles = Array.from(fileList).filter(f => f.type.startsWith('audio/'));
+        const validExtensions = ['mp3', 'wav', 'ogg', 'm4a', 'flac', 'aac', 'opus', 'amr'];
+        const audioFiles = Array.from(fileList).filter(f => {
+            const ext = getExtension(f.name).toLowerCase();
+            return f.type.startsWith('audio/') || validExtensions.includes(ext);
+        });
 
         if (audioFiles.length === 0) {
             uploadArea.classList.add('shake');
@@ -560,8 +564,10 @@
 
         const utterance = new SpeechSynthesisUtterance(name);
         utterance.rate = 1.0; // TTS always at normal speed
-        utterance.pitch = 0.7; // Low pitch = deeper, masculine voice
         utterance.volume = 1;
+
+        let selectedVoice = null;
+        let isDefiniteMale = false;
 
         // Priority 1: Tolga (Specific request)
         const tolgaVoice = voices.find(v => v.name.toLowerCase().includes('tolga'));
@@ -572,19 +578,29 @@
             isMaleVoice(v) &&
             !isFemaleVoice(v)
         );
-        
-        // Priority 3: Any Turkish non-female
-        const turkishNonFemale = voices.find(v =>
-            v.lang.toLowerCase().startsWith('tr') &&
-            !isFemaleVoice(v)
-        );
-        
-        // Priority 4: Any non-female
-        const anyNonFemale = voices.find(v => !isFemaleVoice(v));
 
-        utterance.voice = tolgaVoice || turkishMale || turkishNonFemale || anyNonFemale || null;
+        if (tolgaVoice) {
+            selectedVoice = tolgaVoice;
+            isDefiniteMale = true;
+        } else if (turkishMale) {
+            selectedVoice = turkishMale;
+            isDefiniteMale = true;
+        } else {
+            // Fallback for Android/Chrome where default is often female and unnamed
+            const turkishNonFemale = voices.find(v =>
+                v.lang.toLowerCase().startsWith('tr') &&
+                !isFemaleVoice(v)
+            );
+            const anyNonFemale = voices.find(v => !isFemaleVoice(v));
+            selectedVoice = turkishNonFemale || anyNonFemale || null;
+        }
 
-        utterance.lang = utterance.voice ? utterance.voice.lang : 'tr-TR';
+        utterance.voice = selectedVoice;
+        utterance.lang = selectedVoice ? selectedVoice.lang : 'tr-TR';
+
+        // Critical fix for Android: If we couldn't find a guaranteed male voice (like Tolga),
+        // we forcefully drop the pitch to make the default female voice sound like a man.
+        utterance.pitch = isDefiniteMale ? 0.9 : 0.1;
 
         isSpeaking = true;
 

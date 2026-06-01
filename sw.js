@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ses-tahmin-v1';
+const CACHE_NAME = 'ses-tahmin-v3';
 const urlsToCache = [
   './',
   './index.html',
